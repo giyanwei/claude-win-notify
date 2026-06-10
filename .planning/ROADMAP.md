@@ -82,7 +82,15 @@ Plans:
   2. If the terminal window is minimized, it restores and then activates
   3. The exe auto-detects whether the user is running Warp, Windows Terminal, or another terminal
   4. Window-level Click-to-Focus succeeds > 95% of the time across normal usage scenarios
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 04-01-PLAN.md — Window module (HWND acquisition, process traversal) + Focus module (URI parsing, activation chain)
+- [ ] 04-02-PLAN.md — Integration (hook acquires HWND/PID, toast adds launch URI)
+- [ ] 04-03-PLAN.md — Unit tests + end-to-end manual verification
+
+**Wave 1:** 04-01 (Foundation modules + Cargo.toml)
+**Wave 2:** 04-02 (Hook + Toast integration) *(blocked on Wave 1)*
+**Wave 3:** 04-03 (Tests + verification checkpoint) *(blocked on Wave 2)*
 **UI hint**: yes
 
 ### Phase 5: Click-to-Focus Tab Level
@@ -140,7 +148,7 @@ Note: Phase 6 depends on Phase 3 (not Phase 5), so Phases 5 and 6 could theoreti
 | 1. Tech Spike | 1/5 | In Progress | - |
 | 2. Hook & Toast Foundation | 3/3 | Complete | 2026-05-20 |
 | 3. Notification Type Detection | 3/3 | Complete | 2026-05-21 |
-| 4. Click-to-Focus Window Level | 0/TBD | Not started | - |
+| 4. Click-to-Focus Window Level | 0/3 | In Progress | - |
 | 5. Click-to-Focus Tab Level | 0/TBD | Not started | - |
 | 6. Throttling & Deduplication | 0/TBD | Not started | - |
 | 7. Configuration & Branding | 0/TBD | Not started | - |
