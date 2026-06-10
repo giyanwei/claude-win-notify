@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** Click-to-Focus 在 Windows 上真正可用——通知弹出后点击即可跳转到正确的终端窗口和标签页
-**Current focus:** Phase 3 complete — ready for Phase 4
+**Current focus:** Phase 4 — Click-to-Focus Window Level (context gathered)
 
 ## Current Position
 
-Phase: 4 of 8 (Click-to-Focus Window Level) — Not started
+Phase: 4 of 8 (Click-to-Focus Window Level) — Context gathered
 Plan: 0 of TBD
-Status: Not started
-Last activity: 2026-05-21 — Phase 3 verified and complete
+Status: Context gathered, ready for planning
+Last activity: 2026-06-11 — Phase 4 context gathered
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -70,6 +70,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-21
-Stopped at: Phase 3 complete, ready for Phase 4
-Resume file: .planning/ROADMAP.md (Phase 4: Click-to-Focus Window Level)
+Last session: 2026-06-11
+Stopped at: Phase 4 context gathered, ready for planning
+Resume file: .planning/phases/04-click-focus-window/04-CONTEXT.md
