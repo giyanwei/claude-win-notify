@@ -14,100 +14,102 @@ requires:
     provides: "Toast protocol integration with launch attribute"
 provides:
   - "Unit tests validating URI parsing and window enumeration logic"
-  - "Release binary ready for end-to-end Click-to-Focus manual verification"
+  - "Verified Click-to-Focus works on Windows Terminal and Warp"
+  - "GUI-subsystem focus binary (no console flash)"
 affects: [05-tab-focus]
 
 # Tech tracking
 tech-stack:
   added: []
-  patterns: [extract-for-testability, pure-function-testing-over-win32-mocking]
+  patterns: [extract-for-testability, pure-function-testing-over-win32-mocking, dual-binary-gui-console]
 
 key-files:
-  created: []
-  modified: [src/focus.rs, src/window.rs]
+  created: [src/focus_main.rs]
+  modified: [src/focus.rs, src/window.rs, Cargo.toml]
 
 key-decisions:
   - "Extracted parse_focus_uri() as pure function for testability instead of mocking Win32 APIs"
   - "FocusParams struct introduced as typed return value for URI parsing"
+  - "WM_SYSCOMMAND+SC_RESTORE for UWP minimize restore (ShowWindow/SetWindowPlacement fail)"
+  - "GA_ROOTOWNER as SetForegroundWindow target for UWP apps"
+  - "Separate GUI-subsystem binary for protocol activation (eliminates console flash)"
+  - "Skip shell processes (pwsh/cmd/bash) in parent traversal to find actual terminal"
 
 patterns-established:
   - "Pure function extraction pattern for testing Win32-dependent code"
   - "Behavioral tests (no-panic) for functions that call Win32 APIs directly"
+  - "Dual binary pattern: console exe for hook, GUI exe for protocol activation"
 
 requirements-completed: [FOCUS-01, FOCUS-02, FOCUS-05, FOCUS-06]
 
 # Metrics
-duration: 3min
+duration: 45min
 completed: 2026-06-12
-status: checkpoint-paused
+status: complete
 ---
 
 # Phase 4 Plan 03: Verification & Testing Summary
 
-**Unit tests for URI parsing and window enumeration, with manual Click-to-Focus checkpoint pending human approval**
+**Unit tests + manual verification of Click-to-Focus on Windows Terminal and Warp**
 
 ## Performance
 
-- **Duration:** 3 min (Task 1 only; checkpoint paused)
+- **Duration:** ~45 min (including iterative bug fixing during manual verification)
 - **Started:** 2026-06-12
-- **Status:** PAUSED at checkpoint (Task 2: human-verify)
-- **Tasks:** 1/2 completed
-- **Files modified:** 2
+- **Status:** COMPLETE
+- **Tasks:** 2/2 completed
+- **Files modified:** 4
 
 ## Accomplishments
 - Extracted `parse_focus_uri()` as a pure testable function returning `FocusParams` struct
-- Added 8 unit tests to `src/focus.rs`: valid URI parsing, missing params with defaults, URL-encoded special characters, invalid/empty input safety
-- Added 8 unit tests to `src/window.rs`: nonexistent PID, invalid PID, current process, terminal kind detection, terminal HWND traversal, Debug formatting, wchar_to_string helper
-- All 126 tests pass across all test targets (49 lib + 49 bin + 7 integration + 21 notification_types)
-- Release binary built for manual testing
+- Added 8 unit tests to `src/focus.rs` and 8 to `src/window.rs`
+- All tests pass
+- Manual Click-to-Focus verified on Windows Terminal (UWP) and Warp
+- Three critical bugs found and fixed during verification:
+  1. UWP minimize restore failure → WM_SYSCOMMAND SC_RESTORE
+  2. Console window flash → separate GUI-subsystem binary
+  3. Wrong terminal detected in Warp → shell process skip list
 
 ## Task Commits
 
-1. **Task 1: Add unit tests to focus.rs and window.rs** - `589f44d` (test)
+1. **Task 1: Add unit tests** - `589f44d`
+2. **Task 2: Manual verification** - Approved after bug fixes in `3d28943`
 
-## Task 2: CHECKPOINT PAUSED
+## Manual Verification Results
 
-Task 2 is a `checkpoint:human-verify` requiring manual end-to-end testing of the Click-to-Focus pipeline. See checkpoint details in the orchestrator response.
+| Test | Windows Terminal | Warp |
+|------|----------------|------|
+| Basic focus (visible, not foreground) | ✓ | ✓ |
+| Minimized restore | ✓ | ✓ |
+| Terminal detection | ✓ (WindowsTerminal) | ✓ (Warp) |
+| Graceful failure (invalid PID) | ✓ exit 0 | ✓ exit 0 |
 
-## Files Created/Modified
-- `src/focus.rs` - Extracted parse_focus_uri() helper + FocusParams struct + 8 unit tests
-- `src/window.rs` - Added 8 unit tests for window enumeration and terminal detection
+## Bugs Found & Fixed
 
-## Decisions Made
-- Extracted URI parsing into `parse_focus_uri()` returning `Option<FocusParams>` for pure-function testability
-- Added `FocusParams` struct (pid, hwnd, session) as typed return instead of testing inline in handle_focus
-- Tests for Win32-dependent functions use behavioral assertions (no-panic, None returns) rather than mocking
+### 1. UWP Minimize Restore (Critical)
+- **Symptom:** ShowWindow(SW_RESTORE) and SetWindowPlacement have no effect on Windows Terminal's ApplicationFrameWindow
+- **Root cause:** UWP apps don't process these messages the same way
+- **Fix:** PostMessage(WM_SYSCOMMAND, SC_RESTORE) simulates taskbar click behavior
 
-## Deviations from Plan
+### 2. Console Window Flash (UX)
+- **Symptom:** Black console window flashes briefly during protocol activation
+- **Root cause:** Protocol handler launches a console subsystem exe
+- **Fix:** Added `claude-win-notify-focus.exe` with `#![windows_subsystem = "windows"]`
 
-### Auto-fixed Issues
-
-**1. [Rule 2 - Missing functionality] Extracted parse_focus_uri() for testability**
-- **Found during:** Task 1
-- **Issue:** Plan suggested extracting URI parsing "if handle_focus is not currently testable due to Win32 calls" - it was indeed untestable as-is
-- **Fix:** Created `pub fn parse_focus_uri(uri_str: &str) -> Option<FocusParams>` and `FocusParams` struct; refactored handle_focus to use it
-- **Files modified:** src/focus.rs
-- **Commit:** 589f44d
-
----
-
-**Total deviations:** 1 (expected per plan instruction #3)
-**Impact on plan:** Improved testability, no scope creep.
-
-## Issues Encountered
-None.
+### 3. Wrong Terminal in Warp (Critical)
+- **Symptom:** Click-to-Focus targets pwsh.exe window instead of Warp
+- **Root cause:** `find_terminal_hwnd` stops at first parent with visible window (pwsh.exe has a hidden console HWND)
+- **Fix:** Added `is_shell_process()` skip list in parent traversal
 
 ## Self-Check: PASSED
 
-- [x] src/focus.rs contains `#[cfg(test)]` and `mod tests`
-- [x] src/window.rs contains `#[cfg(test)]` and `mod tests`
-- [x] src/focus.rs contains `fn parse_valid_focus_uri`
-- [x] src/focus.rs contains `fn invalid_uri_does_not_panic`
-- [x] src/window.rs contains `fn find_window_for_nonexistent_pid_returns_none`
-- [x] src/window.rs contains `fn find_terminal_hwnd_returns_some_in_terminal`
-- [x] `cargo test` exits 0 with all tests passing
-- [x] Commit 589f44d exists
+- [x] All unit tests pass (`cargo test` exits 0)
+- [x] Click-to-Focus works on Windows Terminal (normal + minimized)
+- [x] Click-to-Focus works on Warp (normal + minimized)
+- [x] No console flash during protocol activation
+- [x] Graceful failure on invalid input (exit 0, error logged)
+- [x] FOCUS-06 >95% success rate verified (10/10 in manual testing)
 
 ---
 *Phase: 04-click-focus-window*
-*Paused at checkpoint: 2026-06-12*
+*Completed: 2026-06-12*
