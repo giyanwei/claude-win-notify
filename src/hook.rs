@@ -48,7 +48,7 @@ fn handle_stop(input: &HookInput) -> Result<(), crate::error::AppError> {
     let project_name = extract_project_name(&input.cwd);
     let body = body_text(ntype, input);
 
-    crate::toast::show_typed_toast(ntype, &body, &project_name)
+    crate::toast::show_typed_toast(ntype, &body, &project_name, None)
 }
 
 fn handle_notification(input: &HookInput) -> Result<(), crate::error::AppError> {
@@ -56,7 +56,7 @@ fn handle_notification(input: &HookInput) -> Result<(), crate::error::AppError> 
     let project_name = extract_project_name(&input.cwd);
     let body = body_text(ntype, input);
 
-    crate::toast::show_typed_toast(ntype, &body, &project_name)
+    crate::toast::show_typed_toast(ntype, &body, &project_name, None)
 }
 
 fn extract_project_name(cwd: &str) -> String {
