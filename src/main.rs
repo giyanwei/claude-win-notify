@@ -1,10 +1,12 @@
 mod assets;
 mod cli;
 mod error;
+mod focus;
 mod hook;
 mod log;
 mod notification;
 mod toast;
+mod window;
 
 use clap::Parser;
 use cli::{Cli, Commands};
@@ -23,9 +25,8 @@ fn main() {
                 log::log_error(&format!("Hook error: {}", e));
             }
         }
-        Commands::Focus { uri: _ } => {
-            eprintln!("Focus subcommand not yet implemented");
-            std::process::exit(1);
+        Commands::Focus { uri } => {
+            focus::handle_focus(&uri);
         }
     }
 }

@@ -15,7 +15,7 @@ fn escape_xml(s: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-/// Build Toast XML string with optional hero image and audio configuration.
+/// Build Toast XML string with optional hero image, audio configuration, and launch URI.
 ///
 /// This function is separated from `show_typed_toast` to allow unit testing
 /// without requiring WinRT runtime.
@@ -26,7 +26,13 @@ fn build_toast_xml(
     hero_path: Option<&str>,
     audio_src: &str,
     audio_loop: bool,
+    launch_uri: Option<&str>,
 ) -> String {
+    let launch_attr = match launch_uri {
+        Some(uri) => format!(r#" launch="{}" activationType="protocol""#, escape_xml(uri)),
+        None => String::new(),
+    };
+
     let hero_image_element = match hero_path {
         Some(path) => format!(
             r#"<image placement="hero" src="file:///{}"/>"#,
@@ -42,7 +48,7 @@ fn build_toast_xml(
     };
 
     format!(
-        r#"<toast>
+        r#"<toast{launch_attr}>
   <visual>
     <binding template="ToastGeneric">
       <text>{title}</text>
@@ -53,6 +59,7 @@ fn build_toast_xml(
   </visual>
   <audio src="{audio_src}"{loop_attr}/>
 </toast>"#,
+        launch_attr = launch_attr,
         title = escape_xml(title),
         body = escape_xml(body),
         attribution = escape_xml(attribution),
@@ -66,10 +73,12 @@ fn build_toast_xml(
 ///
 /// Uses `ensure_hero_image` to extract embedded assets on first run.
 /// If the hero image cannot be written to disk, the toast displays without it (graceful degradation).
+/// If `launch_uri` is provided, clicking the toast activates the protocol URI (Click-to-Focus).
 pub fn show_typed_toast(
     ntype: NotificationType,
     body: &str,
     attribution: &str,
+    launch_uri: Option<&str>,
 ) -> Result<(), crate::error::AppError> {
     let hero_path = assets::ensure_hero_image(ntype);
     let hero_path_str = hero_path.as_ref().map(|p| {
@@ -83,6 +92,7 @@ pub fn show_typed_toast(
         hero_path_str.as_deref(),
         ntype.audio_src(),
         ntype.audio_loop(),
+        launch_uri,
     );
 
     let toast_xml = XmlDocument::new()?;
@@ -93,9 +103,14 @@ pub fn show_typed_toast(
     Ok(())
 }
 
-pub fn show_toast(title: &str, body: &str, attribution: &str) -> Result<(), crate::error::AppError> {
+pub fn show_toast(title: &str, body: &str, attribution: &str, launch_uri: Option<&str>) -> Result<(), crate::error::AppError> {
+    let launch_attr = match launch_uri {
+        Some(uri) => format!(r#" launch="{}" activationType="protocol""#, escape_xml(uri)),
+        None => String::new(),
+    };
+
     let xml_string = format!(
-        r#"<toast>
+        r#"<toast{launch_attr}>
   <visual>
     <binding template="ToastGeneric">
       <text>{}</text>
@@ -107,7 +122,8 @@ pub fn show_toast(title: &str, body: &str, attribution: &str) -> Result<(), crat
 </toast>"#,
         escape_xml(title),
         escape_xml(body),
-        escape_xml(attribution)
+        escape_xml(attribution),
+        launch_attr = launch_attr,
     );
 
     let toast_xml = XmlDocument::new()?;
@@ -149,6 +165,7 @@ mod tests {
             Some("C:/Users/test/AppData/Local/claude-win-notify/assets/hero-task-complete.png"),
             "ms-winsoundevent:Notification.Default",
             false,
+            None,
         );
         assert!(xml.contains(r#"<image placement="hero" src="file:///C:/Users/test/AppData/Local/claude-win-notify/assets/hero-task-complete.png"/>"#));
     }
@@ -162,6 +179,7 @@ mod tests {
             None,
             "ms-winsoundevent:Notification.Default",
             false,
+            None,
         );
         assert!(!xml.contains("<image"));
     }
@@ -175,6 +193,7 @@ mod tests {
             None,
             "ms-winsoundevent:Notification.Default",
             false,
+            None,
         );
         assert!(xml.contains(r#"<audio src="ms-winsoundevent:Notification.Default""#));
     }
@@ -188,6 +207,7 @@ mod tests {
             None,
             "ms-winsoundevent:Notification.Looping.Alarm",
             false,
+            None,
         );
         assert!(xml.contains(r#"<audio src="ms-winsoundevent:Notification.Looping.Alarm" loop="false"/>"#));
     }
@@ -201,6 +221,7 @@ mod tests {
             None,
             "ms-winsoundevent:Notification.Default",
             false,
+            None,
         );
         assert!(xml.contains("a&lt;b&gt;c&amp;d"));
         assert!(!xml.contains("a<b>c&d"));
@@ -218,6 +239,7 @@ mod tests {
             Some(&forward_path),
             "ms-winsoundevent:Notification.Looping.Alarm",
             false,
+            None,
         );
         assert!(xml.contains("file:///C:/Users/test/AppData/Local/claude-win-notify/assets/hero-error.png"));
         assert!(!xml.contains('\\'));
@@ -232,7 +254,37 @@ mod tests {
             None,
             "ms-winsoundevent:Notification.Default",
             false,
+            None,
         );
         assert!(xml.contains(r#"<text placement="attribution">claude-win-notify</text>"#));
+    }
+
+    #[test]
+    fn xml_contains_launch_uri_when_provided() {
+        let xml = build_toast_xml(
+            "Task Complete",
+            "Done",
+            "my-project",
+            None,
+            "ms-winsoundevent:Notification.Default",
+            false,
+            Some("claude-notify://focus?pid=1234&hwnd=5678&session=abc"),
+        );
+        assert!(xml.contains(r#"<toast launch="claude-notify://focus?pid=1234&amp;hwnd=5678&amp;session=abc" activationType="protocol">"#));
+    }
+
+    #[test]
+    fn xml_no_launch_attr_when_none() {
+        let xml = build_toast_xml(
+            "Task Complete",
+            "Done",
+            "my-project",
+            None,
+            "ms-winsoundevent:Notification.Default",
+            false,
+            None,
+        );
+        assert!(xml.contains("<toast>"));
+        assert!(!xml.contains("launch="));
     }
 }

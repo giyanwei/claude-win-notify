@@ -47,16 +47,30 @@ fn handle_stop(input: &HookInput) -> Result<(), crate::error::AppError> {
     let ntype = classify_stop(input);
     let project_name = extract_project_name(&input.cwd);
     let body = body_text(ntype, input);
+    let launch_uri = build_launch_uri(&input.session_id);
 
-    crate::toast::show_typed_toast(ntype, &body, &project_name)
+    crate::toast::show_typed_toast(ntype, &body, &project_name, launch_uri.as_deref())
 }
 
 fn handle_notification(input: &HookInput) -> Result<(), crate::error::AppError> {
     let ntype = classify_notification(input);
     let project_name = extract_project_name(&input.cwd);
     let body = body_text(ntype, input);
+    let launch_uri = build_launch_uri(&input.session_id);
 
-    crate::toast::show_typed_toast(ntype, &body, &project_name)
+    crate::toast::show_typed_toast(ntype, &body, &project_name, launch_uri.as_deref())
+}
+
+/// Build the protocol activation URI for Click-to-Focus.
+/// Acquires terminal HWND/PID via parent process traversal (per D-11).
+/// Returns None if terminal window cannot be found (graceful degradation).
+fn build_launch_uri(session_id: &str) -> Option<String> {
+    let (hwnd, pid, _kind) = crate::window::find_terminal_hwnd()?;
+    let hwnd_val = hwnd.0 as isize;
+    Some(format!(
+        "claude-notify://focus?pid={}&hwnd={}&session={}",
+        pid, hwnd_val, session_id
+    ))
 }
 
 fn extract_project_name(cwd: &str) -> String {

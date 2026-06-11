@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-06-11T18:30:00+08:00",
+  "phase": "4",
+  "phase_name": "Click-to-Focus Window Level",
+  "phase_dir": ".planning/phases/04-click-focus-window",
+  "plan": 0,
+  "task": 0,
+  "total_tasks": 7,
+  "status": "paused",
+  "completed_tasks": [],
+  "remaining_tasks": [
+    {"id": 1, "name": "Update Cargo.toml and create window.rs module", "status": "not_started", "plan": "04-01"},
+    {"id": 2, "name": "Create focus.rs module (URI parsing + activation chain)", "status": "not_started", "plan": "04-01"},
+    {"id": 3, "name": "Register modules in main.rs and verify compilation", "status": "not_started", "plan": "04-01"},
+    {"id": 4, "name": "Update toast.rs to accept and embed launch URI", "status": "not_started", "plan": "04-02"},
+    {"id": 5, "name": "Update hook.rs to acquire HWND/PID and pass launch URI", "status": "not_started", "plan": "04-02"},
+    {"id": 6, "name": "Add unit tests to focus.rs and window.rs", "status": "not_started", "plan": "04-03"},
+    {"id": 7, "name": "End-to-end manual verification (human checkpoint)", "status": "not_started", "plan": "04-03"}
+  ],
+  "blockers": [],
+  "human_actions_pending": [
+    {"action": "Register protocol handler before manual testing (Plan 03 checkpoint)", "context": "Protocol handler registry entry needed for Toast click to invoke exe", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Skip research - use spike code as reference", "rationale": "Spike validates all Win32 APIs needed. Researcher agent timed out due to Windows stdio hang.", "phase": "4"},
+    {"decision": "FlashWindow as last-resort fallback instead of Alt key hack", "rationale": "D-04 specifies FlashWindow; spike's aggressive strategies are replaced with graceful fallback", "phase": "4"}
+  ],
+  "uncommitted_files": [],
+  "next_action": "Run /gsd-execute-phase 4 to implement all 3 plans (7 tasks across 3 waves)",
+  "context_notes": "Phase 4 is fully planned and verified. Plans are ready for execution. The spike code (spike/rust/src/main.rs) contains reference implementations for all key patterns."
+}
