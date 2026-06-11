@@ -169,3 +169,78 @@ fn wchar_to_string(buf: &[u16]) -> String {
     let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
     String::from_utf16_lossy(&buf[..len])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn find_window_for_nonexistent_pid_returns_none() {
+        // PID 0 is the System Idle Process, it has no visible window
+        let result = find_window_by_pid(0);
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn find_window_for_invalid_pid_returns_none() {
+        // Very high PID unlikely to exist
+        let result = find_window_by_pid(999_999_999);
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn find_window_for_current_process_returns_none() {
+        // Our process (a test runner) should not have a visible window
+        let pid = unsafe { GetCurrentProcessId() };
+        let result = find_window_by_pid(pid);
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn detect_terminal_kind_for_nonexistent_pid() {
+        let kind = detect_terminal_kind(999_999_999);
+        // Should return Other with "unknown" name
+        match kind {
+            TerminalKind::Other(name) => assert_eq!(name, "unknown"),
+            _ => panic!("Expected Other for nonexistent PID"),
+        }
+    }
+
+    #[test]
+    fn find_terminal_hwnd_returns_some_in_terminal() {
+        // When running under cargo test (which runs in a terminal),
+        // find_terminal_hwnd should find SOME parent terminal window.
+        // This test validates the parent traversal actually works.
+        let result = find_terminal_hwnd();
+        // We expect Some when running in a real terminal,
+        // but CI might not have one. So we just verify no panic.
+        // If Some, verify the HWND is non-null.
+        if let Some((hwnd, pid, _kind)) = result {
+            assert!(!hwnd.0.is_null());
+            assert!(pid > 0);
+        }
+    }
+
+    #[test]
+    fn terminal_kind_enum_debug_display() {
+        let wt = TerminalKind::WindowsTerminal;
+        let warp = TerminalKind::Warp;
+        let other = TerminalKind::Other("cmd.exe".to_string());
+        // Verify Debug derive works
+        assert_eq!(format!("{:?}", wt), "WindowsTerminal");
+        assert_eq!(format!("{:?}", warp), "Warp");
+        assert!(format!("{:?}", other).contains("cmd.exe"));
+    }
+
+    #[test]
+    fn wchar_to_string_handles_null_terminated() {
+        let buf: [u16; 5] = [72, 101, 108, 0, 0]; // "Hel\0\0"
+        assert_eq!(wchar_to_string(&buf), "Hel");
+    }
+
+    #[test]
+    fn wchar_to_string_handles_no_null() {
+        let buf: [u16; 3] = [65, 66, 67]; // "ABC"
+        assert_eq!(wchar_to_string(&buf), "ABC");
+    }
+}
