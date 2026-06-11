@@ -20,11 +20,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Click-to-Focus
 
-- [ ] **FOCUS-01**: 点击 Toast 通知后激活对应终端窗口到前台（SetForegroundWindow + fallback chain）
-- [ ] **FOCUS-02**: 窗口已最小化时自动恢复后激活
+- [x] **FOCUS-01**: 点击 Toast 通知后激活对应终端窗口到前台（SetForegroundWindow + fallback chain）
+- [x] **FOCUS-02**: 窗口已最小化时自动恢复后激活
 - [ ] **FOCUS-03**: Windows Terminal 标签页级聚焦（通过 UI Automation 定位并切换到正确标签页）
 - [ ] **FOCUS-04**: Warp 标签页级聚焦（通过 UI Automation 或可用 API 定位并切换到正确标签页）
-- [ ] **FOCUS-05**: 自动检测用户使用的终端类型（Warp / Windows Terminal / 其他）
+- [x] **FOCUS-05**: 自动检测用户使用的终端类型（Warp / Windows Terminal / 其他）
 - [ ] **FOCUS-06**: Click-to-Focus 成功率 > 95%（窗口级）
 
 ### Toast Notification
@@ -49,7 +49,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Tech Foundation
 
 - [ ] **TECH-01**: 技术栈通过 Phase 0 spike 验证确定（C# NativeAOT 或 Rust）
-- [ ] **TECH-02**: Protocol 激活处理 Toast 点击回调（`claude-notify://focus?session=...&pid=...`）
+- [x] **TECH-02**: Protocol 激活处理 Toast 点击回调（`claude-notify://focus?session=...&pid=...`）
 - [ ] **TECH-03**: 支持 Windows 10 1903+ 和 Windows 11
 - [ ] **TECH-04**: 正确处理 CJK 路径和 UTF-8 编码
 - [ ] **TECH-05**: 音效播放（Windows 原生 API，每种通知类型不同声音）
@@ -113,11 +113,11 @@ Deferred to future release. Tracked but not in current roadmap.
 | TOAST-03 | Phase 3 | Pending |
 | TOAST-04 | Phase 3 | Pending |
 | TECH-05 | Phase 3 | Pending |
-| FOCUS-01 | Phase 4 | Pending |
-| FOCUS-02 | Phase 4 | Pending |
-| FOCUS-05 | Phase 4 | Pending |
+| FOCUS-01 | Phase 4 | Complete |
+| FOCUS-02 | Phase 4 | Complete |
+| FOCUS-05 | Phase 4 | Complete |
 | FOCUS-06 | Phase 4 | Pending |
-| TECH-02 | Phase 4 | Pending |
+| TECH-02 | Phase 4 | Complete |
 | FOCUS-03 | Phase 5 | Pending |
 | FOCUS-04 | Phase 5 | Pending |
 | NOTIF-06 | Phase 6 | Pending |

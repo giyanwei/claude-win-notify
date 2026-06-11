@@ -148,7 +148,7 @@ Note: Phase 6 depends on Phase 3 (not Phase 5), so Phases 5 and 6 could theoreti
 | 1. Tech Spike | 1/5 | In Progress | - |
 | 2. Hook & Toast Foundation | 3/3 | Complete | 2026-05-20 |
 | 3. Notification Type Detection | 3/3 | Complete | 2026-05-21 |
-| 4. Click-to-Focus Window Level | 0/3 | In Progress | - |
+| 4. Click-to-Focus Window Level | 1/3 | In Progress | - |
 | 5. Click-to-Focus Tab Level | 0/TBD | Not started | - |
 | 6. Throttling & Deduplication | 0/TBD | Not started | - |
 | 7. Configuration & Branding | 0/TBD | Not started | - |
