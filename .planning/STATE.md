@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-05-15)
 
 **Core value:** Click-to-Focus 在 Windows 上真正可用——通知弹出后点击即可跳转到正确的终端窗口和标签页
-**Current focus:** Phase 4 — Click-to-Focus Window Level (context gathered)
+**Current focus:** Phase 5 — Click-to-Focus Tab Level (not started)
 
 ## Current Position
 
-Phase: 4 of 8 (Click-to-Focus Window Level) — Executing
-Plan: 1 of 3
-Status: Plan 01 complete (window.rs + focus.rs core modules)
-Last activity: 2026-06-12 — Plan 01 executed successfully
+Phase: 5 of 8 (Click-to-Focus Tab Level) — Not started
+Plan: 0 of TBD
+Status: Phase 4 complete, ready for Phase 5 discuss
+Last activity: 2026-06-12 — Phase 4 execution complete, all tests pass
 
-Progress: [███░░░░░░░] 33%
+Progress: [████░░░░░░] 50%
 
 ## Performance Metrics
 
@@ -74,5 +74,5 @@ Items acknowledged and carried forward from previous milestone close:
 ## Session Continuity
 
 Last session: 2026-06-12
-Stopped at: Phase 4 Plan 01 complete, ready for Plan 02
-Resume file: .planning/phases/04-click-focus-window/04-01-SUMMARY.md
+Stopped at: Phase 4 complete, ready for Phase 5 discuss
+Resume file: .planning/phases/04-click-focus-window/04-03-SUMMARY.md

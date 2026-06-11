@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Tech Spike** - Validate C# NativeAOT vs Rust for Toast + Protocol activation + SetForegroundWindow ✓ 2026-05-20
 - [x] **Phase 2: Hook & Toast Foundation** - Hook reads stdin JSON and displays a basic Windows Toast notification ✓ 2026-05-20
 - [x] **Phase 3: Notification Type Detection** - All 4 notification types detected and displayed with distinct visuals and sounds ✓ 2026-05-21
-- [ ] **Phase 4: Click-to-Focus Window Level** - Toast click activates the correct terminal window via Protocol activation
+- [x] **Phase 4: Click-to-Focus Window Level** - Toast click activates the correct terminal window via Protocol activation ✓ 2026-06-12
 - [ ] **Phase 5: Click-to-Focus Tab Level** - Toast click switches to the correct tab in Windows Terminal and Warp
 - [ ] **Phase 6: Throttling & Deduplication** - Anti-spam mechanisms prevent notification bombardment
 - [ ] **Phase 7: Configuration & Branding** - User-customizable behavior and branded notification identity
@@ -84,9 +84,9 @@ Plans:
   4. Window-level Click-to-Focus succeeds > 95% of the time across normal usage scenarios
 **Plans**: 3 plans
 Plans:
-- [ ] 04-01-PLAN.md — Window module (HWND acquisition, process traversal) + Focus module (URI parsing, activation chain)
-- [ ] 04-02-PLAN.md — Integration (hook acquires HWND/PID, toast adds launch URI)
-- [ ] 04-03-PLAN.md — Unit tests + end-to-end manual verification
+- [x] 04-01-PLAN.md — Window module (HWND acquisition, process traversal) + Focus module (URI parsing, activation chain)
+- [x] 04-02-PLAN.md — Integration (hook acquires HWND/PID, toast adds launch URI)
+- [x] 04-03-PLAN.md — Unit tests + end-to-end manual verification
 
 **Wave 1:** 04-01 (Foundation modules + Cargo.toml)
 **Wave 2:** 04-02 (Hook + Toast integration) *(blocked on Wave 1)*
@@ -148,7 +148,7 @@ Note: Phase 6 depends on Phase 3 (not Phase 5), so Phases 5 and 6 could theoreti
 | 1. Tech Spike | 1/5 | In Progress | - |
 | 2. Hook & Toast Foundation | 3/3 | Complete | 2026-05-20 |
 | 3. Notification Type Detection | 3/3 | Complete | 2026-05-21 |
-| 4. Click-to-Focus Window Level | 1/3 | In Progress | - |
+| 4. Click-to-Focus Window Level | 3/3 | Complete | 2026-06-12 |
 | 5. Click-to-Focus Tab Level | 0/TBD | Not started | - |
 | 6. Throttling & Deduplication | 0/TBD | Not started | - |
 | 7. Configuration & Branding | 0/TBD | Not started | - |
