@@ -118,6 +118,14 @@ pub fn find_terminal_hwnd() -> Option<(HWND, u32, TerminalKind)> {
             _ => break,
         };
 
+        // Skip shell processes — these are intermediate layers, not terminal windows.
+        // Their console windows are not the user-facing terminal.
+        let exe_name = get_process_exe_name(parent_pid).unwrap_or_default().to_lowercase();
+        if is_shell_process(&exe_name) {
+            current = parent_pid;
+            continue;
+        }
+
         // Check if parent has a visible window
         if let Some(hwnd) = find_window_by_pid(parent_pid) {
             let kind = detect_terminal_kind(parent_pid);
@@ -128,6 +136,15 @@ pub fn find_terminal_hwnd() -> Option<(HWND, u32, TerminalKind)> {
     }
 
     None
+}
+
+/// Check if a process is a shell (intermediate layer, not a terminal window).
+fn is_shell_process(exe_name_lower: &str) -> bool {
+    matches!(
+        exe_name_lower,
+        "pwsh.exe" | "powershell.exe" | "cmd.exe" | "bash.exe" | "sh.exe"
+            | "zsh.exe" | "fish.exe" | "nu.exe" | "wsl.exe"
+    )
 }
 
 /// Get the executable name for a given PID from the process snapshot.

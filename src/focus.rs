@@ -2,8 +2,9 @@ use url::Url;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows::Win32::UI::WindowsAndMessaging::{
-    FlashWindow, GetForegroundWindow, GetWindowThreadProcessId, IsIconic, IsWindow,
-    SetForegroundWindow, ShowWindow, SW_RESTORE,
+    FlashWindow, GetAncestor, GetForegroundWindow, GetWindowThreadProcessId, IsIconic,
+    IsWindow, PostMessageW, SetForegroundWindow, ShowWindow, GA_ROOTOWNER, SC_RESTORE,
+    SW_RESTORE, WM_SYSCOMMAND,
 };
 
 use crate::log::log_error;
@@ -82,21 +83,52 @@ pub fn handle_focus(uri_str: &str) {
     };
 
     focus_window(resolved_hwnd);
+
+    // Brief delay before process exit — gives Windows time to finalize
+    // the foreground switch. Without this, process exit can cause Windows
+    // to reassign foreground to the previous window.
+    std::thread::sleep(std::time::Duration::from_millis(100));
 }
 
 /// 4-strategy window activation fallback chain (D-04).
 fn focus_window(hwnd: HWND) -> bool {
     unsafe {
-        // Step 1 (D-04.1): Restore if minimized (FOCUS-02)
-        if IsIconic(hwnd).as_bool() {
-            let _ = ShowWindow(hwnd, SW_RESTORE);
-            std::thread::sleep(std::time::Duration::from_millis(50));
+        let root_owner = GetAncestor(hwnd, GA_ROOTOWNER);
+        let has_owner = !root_owner.0.is_null() && root_owner != hwnd;
+        let fg_target = if has_owner { root_owner } else { hwnd };
+
+        // Step 1 (D-04.1): Restore minimized window (FOCUS-02)
+        // Use WM_SYSCOMMAND + SC_RESTORE which works for both traditional Win32
+        // and UWP/ApplicationFrame windows (where ShowWindow fails).
+        let is_minimized = IsIconic(hwnd).as_bool()
+            || (has_owner && IsIconic(root_owner).as_bool());
+
+        if is_minimized {
+            let restore_target = if has_owner && IsIconic(root_owner).as_bool() {
+                root_owner
+            } else {
+                hwnd
+            };
+
+            let _ = PostMessageW(
+                Some(restore_target),
+                WM_SYSCOMMAND,
+                windows::Win32::Foundation::WPARAM(SC_RESTORE as usize),
+                windows::Win32::Foundation::LPARAM(0),
+            );
+            std::thread::sleep(std::time::Duration::from_millis(400));
+
+            if IsIconic(restore_target).as_bool() {
+                let _ = ShowWindow(restore_target, SW_RESTORE);
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
         }
 
-        // Step 2 (D-04.2): Direct SetForegroundWindow
-        let _ = SetForegroundWindow(hwnd);
-        std::thread::sleep(std::time::Duration::from_millis(50));
-        if GetForegroundWindow() == hwnd {
+        // Step 2 (D-04.2): SetForegroundWindow on the top-level window
+        let _ = SetForegroundWindow(fg_target);
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let fg = GetForegroundWindow();
+        if fg == fg_target || fg == hwnd {
             return true;
         }
 
@@ -105,15 +137,16 @@ fn focus_window(hwnd: HWND) -> bool {
         let fg_tid = GetWindowThreadProcessId(fg_hwnd, None);
         let our_tid = GetCurrentThreadId();
         let _ = AttachThreadInput(our_tid, fg_tid, true);
-        let _ = SetForegroundWindow(hwnd);
+        let _ = SetForegroundWindow(fg_target);
         let _ = AttachThreadInput(our_tid, fg_tid, false);
-        std::thread::sleep(std::time::Duration::from_millis(50));
-        if GetForegroundWindow() == hwnd {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let fg2 = GetForegroundWindow();
+        if fg2 == fg_target || fg2 == hwnd {
             return true;
         }
 
         // Step 4 (D-04.4): FlashWindow as last resort
-        let _ = FlashWindow(hwnd, true);
+        let _ = FlashWindow(fg_target, true);
         false
     }
 }
